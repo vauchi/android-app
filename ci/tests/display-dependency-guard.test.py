@@ -53,6 +53,24 @@ class DisplayDependencyGuardTest(unittest.TestCase):
                 self.assertIn(classpath + " must consume the published android-display artifact",
                               result.stdout + result.stderr)
 
+    def test_previous_display_release_is_refused(self):
+        with tempfile.TemporaryDirectory(prefix="display-guard-") as temp:
+            directory = Path(temp)
+            init = directory / "previous.gradle"
+            init.write_text(
+                "gradle.afterProject { project ->\n"
+                "  if (project.path == ':app') {\n"
+                "    project.dependencyLocking.lockMode.set(org.gradle.api.artifacts.dsl.LockMode.LENIENT)\n"
+                "    project.configurations.configureEach {\n"
+                "      resolutionStrategy.force('app.vauchi:android-display:0.1.0')\n"
+                "    }\n  }\n}\n"
+            )
+            result = self.run_guard(directory / "cache", "-I", str(init))
+            self.assertNotEqual(0, result.returncode, "previous display release was accepted")
+            output = result.stdout + result.stderr
+            self.assertIn("Unexpected android-display cohort", output)
+            self.assertIn("[0.1.0]", output)
+
     def test_an_unresolvable_display_cannot_report_success(self):
         with tempfile.TemporaryDirectory(prefix="display-guard-") as temp:
             directory = Path(temp)
