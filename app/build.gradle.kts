@@ -248,7 +248,7 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
-    implementation("app.vauchi:android-display:0.1.0")
+    implementation("app.vauchi:android-display:0.1.1")
     // Runtime activation must retire the legacy HCE service first (private#773).
     testImplementation("app.vauchi:android-hw:0.1.0")
     // Core Android
@@ -361,7 +361,7 @@ abstract class VerifyDisplayDependencyTask : DefaultTask() {
             check(":display" !in projects) { "$name must consume the published android-display artifact" }
             // The instrumentation APK reuses dependencies packaged in its tested app.
             val providedByApp = name == "debugAndroidTestRuntimeClasspath"
-            listOf("android-display" to "0.1.0", "contract" to "0.103.0").forEach { (module, version) ->
+            listOf("android-display" to "0.1.1", "contract" to "0.103.0").forEach { (module, version) ->
                 val prefix = "app.vauchi:$module:"
                 val selected = modules.getValue(name).filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
                 check(selected == listOf(version) || (providedByApp && selected.isEmpty())) {
