@@ -26,6 +26,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import uniffi.vauchi_platform.PlatformAppEngine
 
 private class FakeAddressBookCommandPort(
@@ -43,6 +44,7 @@ private class FakeAddressBookCommandPort(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [HostCoreLibrary.SDK])
 class AddressBookCommandRoutingTest {
     private lateinit var context: Context
