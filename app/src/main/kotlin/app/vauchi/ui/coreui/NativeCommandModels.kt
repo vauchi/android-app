@@ -23,6 +23,7 @@ import kotlinx.serialization.json.float
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import uniffi.vauchi_platform.MobileNotificationPriority
@@ -117,6 +118,16 @@ sealed class CommandDTO {
 
     data class LocationRequest(
         val timeoutMs: Long,
+    ) : CommandDTO()
+
+    data class UpsertAddressBookContact(
+        val contactId: String,
+        val displayName: String,
+        val fields: List<AddressBookFieldDTO>,
+    ) : CommandDTO()
+
+    data class RemoveAddressBookContact(
+        val contactId: String,
     ) : CommandDTO()
 
     data object AccelerometerStart : CommandDTO()
@@ -347,6 +358,29 @@ internal object CommandDTOSerializer : KSerializer<CommandDTO> {
                 )
             }
 
+            "UpsertAddressBookContact" in element -> {
+                val obj = element.objectValue("UpsertAddressBookContact")
+                CommandDTO.UpsertAddressBookContact(
+                    contactId = obj.value("contact_id").content,
+                    displayName = obj.value("display_name").content,
+                    fields =
+                        obj.getValue("fields").jsonArray.map { field ->
+                            val value = field.jsonObject
+                            AddressBookFieldDTO(
+                                fieldType = value.value("field_type").content,
+                                label = value.value("label").content,
+                                value = value.value("value").content,
+                            )
+                        },
+                )
+            }
+
+            "RemoveAddressBookContact" in element -> {
+                CommandDTO.RemoveAddressBookContact(
+                    element.objectValue("RemoveAddressBookContact").value("contact_id").content,
+                )
+            }
+
             "SetScreenBrightness" in element -> {
                 val obj = element.objectValue("SetScreenBrightness")
                 CommandDTO.SetScreenBrightness(
@@ -438,6 +472,12 @@ internal object CommandDTOSerializer : KSerializer<CommandDTO> {
 
     private fun JsonObject.arrayInts(key: String): List<Int> = getValue(key).jsonArray.map { it.jsonPrimitive.int }
 }
+
+data class AddressBookFieldDTO(
+    val fieldType: String,
+    val label: String,
+    val value: String,
+)
 
 enum class BleLinkDirectionDTO {
     Outbound,
