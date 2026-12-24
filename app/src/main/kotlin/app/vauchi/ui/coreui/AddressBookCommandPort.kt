@@ -6,6 +6,8 @@ package app.vauchi.ui.coreui
 import app.vauchi.contract.AddressBookField
 import app.vauchi.contract.Command
 
+const val ADDRESS_BOOK_TRANSPORT = "contacts"
+
 interface AddressBookCommandPort {
     fun hasPermission(): Boolean
 

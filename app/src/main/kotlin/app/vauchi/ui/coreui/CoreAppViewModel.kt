@@ -394,7 +394,7 @@ class CoreAppViewModel(
         if (granted && addressBook?.hasPermission() == true) {
             routeAddressBookCommand(pending)
         } else {
-            sendHardwareEvent(MobileEvent.PermissionDenied("contacts"))
+            sendHardwareEvent(MobileEvent.PermissionDenied(ADDRESS_BOOK_TRANSPORT))
         }
     }
 
