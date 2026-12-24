@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import app.vauchi.ble.BleCommand
 import app.vauchi.ble.BleFailure
 import app.vauchi.camera.CameraFailure
+import app.vauchi.hardware.addressbook.AndroidAddressBookExecutor
 import app.vauchi.nfc.NfcReaderPort
 import app.vauchi.nfc.NfcReaderService
 import app.vauchi.nfc.NfcResponderPort
@@ -394,7 +395,7 @@ class CoreAppViewModel(
         if (granted && addressBook?.hasPermission() == true) {
             routeAddressBookCommand(pending)
         } else {
-            sendHardwareEvent(MobileEvent.PermissionDenied(ADDRESS_BOOK_TRANSPORT))
+            sendHardwareEvent(MobileEvent.PermissionDenied(AndroidAddressBookExecutor.TRANSPORT))
         }
     }
 

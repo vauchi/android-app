@@ -250,7 +250,7 @@ tasks.withType<Test>().configureEach {
 dependencies {
     implementation("app.vauchi:android-display:0.1.1")
     implementation("app.vauchi:contract:0.105.0")
-    implementation("app.vauchi:android-hw:0.2.0")
+    implementation("app.vauchi:android-hw:0.2.1")
     // Runtime activation must retire the legacy HCE service first (private#773).
     // Core Android
     implementation("androidx.core:core-ktx:1.15.0")
