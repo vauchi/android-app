@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Camera permission for QR scanning -->
     <uses-permission android:name="android.permission.CAMERA" />
@@ -98,6 +99,12 @@
           R8 release minification tree-shakes the class bytecode since
           no manifest entry keeps the symbols alive.
         -->
+
+        <!-- Only the address-book hardware port is active here; the existing
+             app NFC owner remains until its separate migration (private#773). -->
+        <service
+            android:name="app.vauchi.hardware.nfc.NfcHceService"
+            tools:node="remove" />
 
         <!-- NFC Host Card Emulation service for contact exchange (production) -->
         <service
