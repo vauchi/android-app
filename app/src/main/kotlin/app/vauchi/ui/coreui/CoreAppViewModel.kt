@@ -630,6 +630,23 @@ class CoreAppViewModel(
         hardwareEvents.send(event)
     }
 
+    fun forwardHardwareEventJson(eventJson: String): Boolean {
+        viewModelScope.launch {
+            try {
+                presentationMutex.withLock {
+                    val resultJson =
+                        withContext(Dispatchers.IO) {
+                            appEngine.dispatchJson(eventJson = eventJson)
+                        }
+                    applyPresentationEnvelope(resultJson, source = "hardware:addressBook")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to send address-book hardware event", e)
+            }
+        }
+        return true
+    }
+
     private suspend fun deliverHardwareEvent(event: MobileEvent) {
         try {
             // Core's answer is a whole surface: asked for outside the lock,

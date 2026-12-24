@@ -77,6 +77,7 @@ import app.vauchi.proximity.LocationCaptureService
 import app.vauchi.ui.MainViewModel
 import app.vauchi.ui.StartupErrorKind
 import app.vauchi.ui.UiState
+import app.vauchi.ui.coreui.AddressBookCommandAdapter
 import app.vauchi.ui.coreui.BrightnessRequest
 import app.vauchi.ui.coreui.CoreAppViewModel
 import app.vauchi.ui.coreui.OrientationDTO
@@ -336,15 +337,26 @@ fun MainScreen(
     // Remembered on context so the callback registers once, not per
     // recomposition — an unregistered NetworkCallback leaks.
     val networkMonitor = remember(context) { NetworkMonitor(context) }
-    val coreAppViewModel =
+    lateinit var coreAppViewModel: CoreAppViewModel
+    val addressBook =
+        remember(engine) {
+            AddressBookCommandAdapter(context) { eventJson ->
+                coreAppViewModel.forwardHardwareEventJson(eventJson)
+            }
+        }
+    coreAppViewModel =
         remember(engine) {
             CoreAppViewModel(
                 appEngine = engine,
                 onPresentationCommitted = viewModel::reconcilePresentationState,
                 localAddresses = networkMonitor.localAddress,
                 networkCosts = networkMonitor.cost,
+                addressBook = addressBook,
             )
         }
+    DisposableEffect(addressBook) {
+        onDispose { addressBook.close() }
+    }
 
     val localizationManager = remember(context) { LocalizationManager.getInstance(context) }
 
@@ -674,6 +686,24 @@ fun MainScreen(
             locationPermissionLauncher.launch(locationPerms)
         }
     }
+
+    val addressBookPermissionRequest by coreAppViewModel.addressBookPermissionRequest.collectAsState()
+    val addressBookPermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions(),
+        ) { grants ->
+            coreAppViewModel.onAddressBookPermissionResult(
+                grants.isNotEmpty() && grants.values.all { it },
+            )
+        }
+    LaunchedEffect(addressBookPermissionRequest) {
+        if (addressBookPermissionRequest != null) {
+            addressBookPermissionLauncher.launch(
+                arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS),
+            )
+        }
+    }
+
     DisposableEffect(Unit) {
         onDispose { AudioProximityService.getInstance(context).stop() }
     }
