@@ -73,6 +73,7 @@ class CoreAppViewModel(
     private val localAddresses: Flow<String?> = emptyFlow(),
     /** What the current network costs, for Core's Wi-Fi only setting. */
     private val networkCosts: Flow<MobileNetworkCost> = emptyFlow(),
+    private val addressBook: AddressBookCommandPort? = null,
 ) : ViewModel() {
     init {
         // Core cannot enumerate interfaces (ADR-030/031), so it learns where
@@ -382,6 +383,28 @@ class CoreAppViewModel(
 
     fun consumeLocationRequest() {
         _locationRequest.value = null
+    }
+
+    private val _addressBookPermissionRequest = MutableStateFlow<CommandDTO?>(null)
+    val addressBookPermissionRequest: StateFlow<CommandDTO?> = _addressBookPermissionRequest.asStateFlow()
+
+    fun onAddressBookPermissionResult(granted: Boolean) {
+        val pending = _addressBookPermissionRequest.value ?: return
+        _addressBookPermissionRequest.value = null
+        if (granted && addressBook?.hasPermission() == true) {
+            routeAddressBookCommand(pending)
+        } else {
+            sendHardwareEvent(MobileEvent.PermissionDenied("contacts"))
+        }
+    }
+
+    private fun routeAddressBookCommand(command: CommandDTO) {
+        val port = addressBook ?: return
+        if (port.hasPermission()) {
+            port.execute(command.toAddressBookCommand())
+        } else {
+            _addressBookPermissionRequest.value = command
+        }
     }
 
     /**
@@ -1135,6 +1158,10 @@ class CoreAppViewModel(
                 is CommandDTO.LocationRequest -> {
                     _locationRequest.value = cmd.timeoutMs
                 }
+
+                is CommandDTO.UpsertAddressBookContact -> routeAddressBookCommand(cmd)
+
+                is CommandDTO.RemoveAddressBookContact -> routeAddressBookCommand(cmd)
 
                 is CommandDTO.Celebrate -> {
                     _celebrateRequest.value =
