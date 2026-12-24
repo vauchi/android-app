@@ -104,4 +104,32 @@ class NativeCommandModelsTest {
 
         assertEquals(CommandDTO.RevealUserPresenceSecret("Bestätige, dass du es bist"), command)
     }
+
+    // @scenario: contacts_management :: An opted-in contact update reaches the phone address book
+    @Test
+    fun address_book_commands_decode_contact_and_field_values() {
+        val upsert =
+            json.decodeFromString<CommandDTO>(
+                """{"UpsertAddressBookContact":{"contact_id":"c1","display_name":"Böb",""" +
+                    """"fields":[{"field_type":"phone","label":"Mobile","value":"+41 79 000 00 01"},""" +
+                    """{"field_type":"email","label":"Work","value":"bob@example.invalid"}]}}""",
+            )
+        val remove =
+            json.decodeFromString<CommandDTO>(
+                """{"RemoveAddressBookContact":{"contact_id":"c1"}}""",
+            )
+
+        assertEquals(
+            CommandDTO.UpsertAddressBookContact(
+                "c1",
+                "Böb",
+                listOf(
+                    AddressBookFieldDTO("phone", "Mobile", "+41 79 000 00 01"),
+                    AddressBookFieldDTO("email", "Work", "bob@example.invalid"),
+                ),
+            ),
+            upsert,
+        )
+        assertEquals(CommandDTO.RemoveAddressBookContact("c1"), remove)
+    }
 }
